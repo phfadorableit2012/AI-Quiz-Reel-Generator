@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="bn">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    <title>AI Quiz Reel Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@500;700;900&display=swap" rel="stylesheet" />
+    <style>
+        /* =========================================================================
+   TOKENS
+   ========================================================================= */
+        :root {
+            --bg: #0A0F0D;
+            --panel: #101613;
+            --panel-raised: #151D19;
+            --line: #223029;
+            --teal: #0F5B4C;
+            --teal-bright: #1FA085;
+            --gold: #E7B94C;
+            --danger: #C15B4A;
+            --text: #F3F1E9;
+            --text-dim: #93A69D;
+            --radius: 14px;
+            --font-ui: "Hind Siliguri", "Segoe UI", system-ui, sans-serif;
+            --font-canvas: "Noto Sans Bengali", "Hind Siliguri", sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-ui);
+            min-height: 100vh;
+        }
+
+        body {
+            background-image:
+                radial-gradient(circle at 15% 0%, rgba(31, 160, 133, 0.14), transparent 45%),
+                radial-gradient(circle at 90% 20%, rgba(231, 185, 76, 0.08), transparent 40%);
+            background-attachment: fixed;
+            padding-bottom: 40px;
+        }
+
+        code {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 0.85em;
+        }
+
+        input,
+        select,
+        textarea {
+            font-family: var(--font-ui);
+        }
+
+        .app {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 22px 18px 60px;
+        }
+
+        /* ---- Topbar ---- */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-mark {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(155deg, var(--teal-bright), var(--teal));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 19px;
+            color: #eafff8;
+            box-shadow: 0 6px 18px rgba(15, 91, 76, 0.45);
+            flex-shrink: 0;
+        }
+
+        .brand-text h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .brand-text p {
+            margin: 2px 0 0;
+            font-size: 12.5px;
+            color: var(--text-dim);
+        }
+
+        .icon-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: var(--panel);
+            color: var(--text);
+            font-size: 19px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .icon-btn:hover {
+            border-color: #3a5148;
+        }
+
+        /* ---- Panels ---- */
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+
+        .panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .panel-head h2 {
+            margin: 0;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-head p {
+            margin: 4px 0 0;
+            font-size: 12px;
+            color: var(--text-dim);
+        }
+
+        .pill {
+            background: var(--teal);
+            color: #eafff8;
+            font-size: 12px;
+            padding: 2px 9px;
+            border-radius: 999px;
+        }
+
+        /* ---- Form elements ---- */
+        .field {
+            margin-bottom: 14px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-dim);
+            margin-bottom: 6px;
+        }
+
+        .field input[type=text],
+        .field input[type=number],
+        .field input[type=password],
+        .field select,
+        .field textarea {
+            width: 100%;
+            background: var(--panel-raised);
+            color: var(--text);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 11px 13px;
+            font-size: 14px;
+        }
+
+        .field textarea {
+            min-height: 70px;
+            resize: vertical;
+        }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            outline: none;
+            border-color: var(--teal-bright);
+        }
+
+        .field-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 12px;
+        }
+
+        .field-hint {
+            font-size: 11.5px;
+            color: var(--text-dim);
+            margin-top: 5px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+
+        /* ---- Buttons ---- */
+        .btn {
+            border: none;
+            cursor: pointer;
+            font-family: var(--font-ui);
+            font-weight: 600;
+            font-size: 13.5px;
+            padding: 11px 16px;
+            border-radius: 10px;
+            transition: transform .12s ease, filter .12s ease, opacity .12s ease;
+        }
+
+        .btn:hover {
+            filter: brightness(1.08);
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            filter: none;
+            transform: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(155deg, var(--teal-bright), var(--teal));
+            color: #eafff8;
+        }
+
+        .btn-gold {
+            background: linear-gradient(155deg, #f3cd70, var(--gold));
+            color: #241a03;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            border: 1px solid var(--line);
+            color: var(--text-dim);
+            padding: 8px 12px;
+            font-size: 12.5px;
+        }
+
+        .btn-ghost:hover {
+            color: var(--text);
+            border-color: #3a5148;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 13px;
+            height: 13px;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-top-color: #fff;
+            border-radius: 50%;
+            margin-right: 7px;
+            vertical-align: -2px;
+            animation: spin .7s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ---- Settings panel ---- */
+        .settings-panel {
+            display: none;
+        }
+
+        .settings-panel.open {
+            display: block;
+        }
+
+        .provider-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .provider-tab {
+            flex: 1;
+            min-width: 100px;
+            text-align: center;
+            padding: 9px 8px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            background: var(--panel-raised);
+            color: var(--text-dim);
+            font-size: 12.5px;
+            cursor: pointer;
+        }
+
+        .provider-tab.active {
+            background: linear-gradient(155deg, var(--teal-bright), var(--teal));
+            color: #eafff8;
+            border-color: transparent;
+        }
+
+        #ollamaField {
+            display: none;
+        }
+
+        .settings-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .key-note {
+            font-size: 11.5px;
+            color: var(--text-dim);
+            margin-top: 10px;
+            line-height: 1.6;
+        }
+
+        /* ---- Main grid ---- */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 18px;
+            align-items: start;
+        }
+
+        @media (max-width:880px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ---- Queue ---- */
+        .queue-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 620px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .queue-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .queue-list::-webkit-scrollbar-thumb {
+            background: var(--line);
+            border-radius: 6px;
+        }
+
+        .queue-item {
+            background: var(--panel-raised);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: grid;
+            grid-template-columns: 30px 1fr auto;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .queue-index {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .queue-info {
+            min-width: 0;
+        }
+
+        .queue-question {
+            font-size: 13.5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 4px;
+        }
+
+        .queue-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .queue-progress {
+            flex: 1;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .queue-progress-fill {
+            height: 100%;
+            width: 0%;
+            transition: width .15s ease;
+        }
+
+        .queue-state {
+            font-size: 11.5px;
+            color: var(--text-dim);
+            white-space: nowrap;
+        }
+
+        .queue-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 6px;
+        }
+
+        .queue-actions .btn {
+            white-space: nowrap;
+            padding: 8px 12px;
+            font-size: 12.5px;
+        }
+
+        .queue-item.state-error {
+            border-color: var(--danger);
+        }
+
+        .queue-item.state-rendering {
+            border-color: var(--teal-bright);
+        }
+
+        .panel-foot {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid var(--line);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .overall-progress {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .overall-progress-bar {
+            flex: 1;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .overall-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--teal-bright), var(--gold));
+            transition: width .2s ease;
+        }
+
+        #overallLabel {
+            font-size: 12px;
+            color: var(--text-dim);
+            white-space: nowrap;
+        }
+
+        /* ---- Preview ---- */
+        .status-tag {
+            font-size: 11.5px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            color: var(--text-dim);
+        }
+
+        .status-tag.working {
+            color: #eafff8;
+            background: var(--teal);
+            border-color: transparent;
+        }
+
+        .status-tag.done {
+            color: #241a03;
+            background: var(--gold);
+            border-color: transparent;
+        }
+
+        .reel-frame {
+            width: 100%;
+            max-width: 300px;
+            aspect-ratio: 9/16;
+            margin: 0 auto;
+            border-radius: 22px;
+            overflow: hidden;
+            border: 6px solid #000;
+            background: #000;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+        }
+
+        .reel-frame canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .hint {
+            margin: 16px 4px 0;
+            font-size: 12.5px;
+            line-height: 1.6;
+            color: var(--text-dim);
+            text-align: center;
+        }
+
+        .warn-banner {
+            background: rgba(193, 91, 74, 0.15);
+            border: 1px solid var(--danger);
+            color: #f0c9c2;
+            font-size: 13px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-bottom: 14px;
+        }
+
+        /* ---- Toasts ---- */
+        #toastHost {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            z-index: 999;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: #1c2622;
+            border: 1px solid var(--line);
+            color: var(--text);
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-size: 13px;
+            max-width: 90vw;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .toast.err {
+            border-color: var(--danger);
+            color: #f5d3cb;
+        }
+
+        .toast.ok {
+            border-color: var(--teal-bright);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="toastHost"></div>
+
+    <div class="app">
+
+        <!-- ============ HEADER ============ -->
+        <header class="topbar">
+            <div class="brand">
+                <span class="brand-mark">প্র</span>
+                <div class="brand-text">
+                    <h1>AI Quiz Reel Generator</h1>
+                    <p>Topic লিখো, AI প্রশ্ন + background বানাবে, ভিডিও তৈরি হবে</p>
+                </div>
+            </div>
+            <button id="settingsToggleBtn" class="icon-btn" title="API Settings">⚙️</button>
+        </header>
+
+        <!-- ============ SETTINGS PANEL ============ -->
+        <section class="panel settings-panel" id="settingsPanel">
+            <div class="panel-head">
+                <h2>AI API সেটিংস</h2>
+            </div>
+
+            <div class="provider-tabs" id="providerTabs">
+                <div class="provider-tab" data-provider="gemini">Google Gemini</div>
+                <div class="provider-tab" data-provider="openrouter">OpenRouter</div>
+                <div class="provider-tab" data-provider="ollama">Ollama (লোকাল)</div>
+            </div>
+
+            <div class="field" id="apiKeyField">
+                <label>API Key</label>
+                <input type="password" id="apiKeyInput" placeholder="তোমার API key এখানে বসাও" autocomplete="off" />
+            </div>
+
+            <div class="field">
+                <label>Model নাম (edit করা যাবে)</label>
+                <input type="text" id="modelInput" placeholder="gemini-2.5-flash" />
+                <div class="field-hint" id="modelHint">মডেলটা কাজ না করলে provider-এর ওয়েবসাইট থেকে সঠিক model name বসাও।</div>
+            </div>
+
+            <div class="field" id="ollamaField">
+                <label>Ollama Server URL</label>
+                <input type="text" id="ollamaUrlInput" placeholder="http://localhost:11434 বা একই WiFi-তে http://192.168.x.x:11434" />
+            </div>
+
+            <div class="settings-actions">
+                <button id="settingsSaveBtn" class="btn btn-primary">সেভ করো</button>
+                <button id="settingsTestBtn" class="btn btn-ghost">কানেকশন টেস্ট করো</button>
+            </div>
+
+            <p class="key-note">🔒 API key শুধু তোমার ফোনে (এই অ্যাপের লোকাল স্টোরেজে) সেভ থাকে — কোথাও পাঠানো হয় না, শুধু সরাসরি সংশ্লিষ্ট API-তে যায়।</p>
+        </section>
+
+        <!-- ============ AI GENERATE PANEL ============ -->
+        <section class="panel">
+            <div class="panel-head">
+                <h2>নতুন কুইজ তৈরি করো (AI)</h2>
+            </div>
+
+            <div class="field">
+                <label>Topic / বিষয়</label>
+                <input type="text" id="topicInput" placeholder="যেমনঃ স্বাস্থ্য টিপস, বাংলাদেশের ইতিহাস, সাধারণ জ্ঞান..." />
+            </div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label>Custom নির্দেশনা (ঐচ্ছিক)</label>
+                    <textarea id="customInput" placeholder="যেমনঃ সহজ লেভেল, ১২-১৮ বছর বয়সীদের জন্য, মজার টোনে..."></textarea>
+                </div>
+                <div class="field">
+                    <label>কতগুলো প্রশ্ন</label>
+                    <input type="number" id="quantityInput" value="5" min="1" max="20" />
+                    <div class="field-hint">১–২০টা (বেশি হলে সময় বেশি লাগবে)</div>
+                </div>
+            </div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label>Video মান</label>
+                    <select id="resolutionSelect">
+                        <option value="hd" selected>HD 1080×1920 (দ্রুত, স্মুথ)</option>
+                        <option value="qhd">QHD 1440×2560</option>
+                        <option value="uhd">4K 2160×3840 (ভারী, ধীর ফোনে সমস্যা হতে পারে)</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Bitrate</label>
+                    <select id="qualitySelect">
+                        <option value="high" selected>উচ্চমানের (বড় ফাইল)</option>
+                        <option value="medium">দ্রুত (ছোট ফাইল)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button id="aiGenerateBtn" class="btn btn-primary btn-block">✨ AI দিয়ে কুইজ তৈরি করো</button>
+        </section>
+
+        <div class="main-grid">
+
+            <!-- ============ QUEUE ============ -->
+            <section class="panel queue-panel">
+                <div class="panel-head">
+                    <h2>প্রশ্ন তালিকা <span id="queueCount" class="pill">0</span></h2>
+                    <button id="generateAllBtn" class="btn btn-primary">সব ভিডিও তৈরি করো</button>
+                </div>
+
+                <ol id="queueList" class="queue-list"></ol>
+
+                <div class="panel-foot">
+                    <div class="overall-progress">
+                        <div class="overall-progress-bar">
+                            <div id="overallBar" class="overall-progress-fill"></div>
+                        </div>
+                        <span id="overallLabel">0 / 0 সম্পন্ন</span>
+                    </div>
+                    <button id="downloadZipBtn" class="btn btn-gold" disabled>সব ভিডিও একসাথে সেভ/শেয়ার করো</button>
+                </div>
+            </section>
+
+            <!-- ============ PREVIEW ============ -->
+            <section class="panel preview-panel">
+                <div class="panel-head">
+                    <h2>লাইভ প্রিভিউ</h2>
+                    <span id="previewStatus" class="status-tag idle">অপেক্ষমান</span>
+                </div>
+
+                <div class="reel-frame"><canvas id="reelCanvas" width="1080" height="1920"></canvas></div>
+
+                <p class="hint">
+                    প্রতিটা ভিডিওর background আলাদা AI-generated ছবি, রঙের থিম আলাদা, এলিমেন্টগুলো আলাদা দিক থেকে অ্যানিমেট হয়ে ঢোকে, আর timer/reveal মুহূর্তে সাউন্ড ইফেক্ট বাজে।
+                </p>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            "use strict";
+
+            /* =========================================================================
+               CONSTANTS
+               ========================================================================= */
+            const LOGICAL_W = 1080,
+                LOGICAL_H = 1920;
+            const REVEAL_HOLD_SECONDS = 2.5;
+            const ANIM_DURATION = 0.55;
+
+            const RESOLUTIONS = {
+                hd: {
+                    w: 1080,
+                    h: 1920
+                },
+                qhd: {
+                    w: 1440,
+                    h: 2560
+                },
+                uhd: {
+                    w: 2160,
+                    h: 3840
+                }
+            };
+            const QUALITY_PRESETS = {
+                high: {
+                    fps: 30,
+                    bitrate: 10_000_000
+                },
+                medium: {
+                    fps: 24,
+                    bitrate: 5_000_000
+                }
+            };
+
+            const THEMES = [{
+                    box: "#0F5B4C",
+                    boxBorder: "#EAF3EF",
+                    ring: "#E7B94C"
+                },
+                {
+                    box: "#2E2A6B",
+                    boxBorder: "#ECE9FF",
+                    ring: "#FF7A59"
+                },
+                {
+                    box: "#6B1E3C",
+                    boxBorder: "#FFE8EF",
+                    ring: "#3FE0C5"
+                },
+                {
+                    box: "#1F4D2C",
+                    boxBorder: "#EAF7E9",
+                    ring: "#F2B705"
+                },
+                {
+                    box: "#17324A",
+                    boxBorder: "#E6F6FF",
+                    ring: "#22D3EE"
+                },
+                {
+                    box: "#4A1750",
+                    boxBorder: "#FBE9FF",
+                    ring: "#C6F135"
+                }
+            ];
+
+            const COLORS = {
+                white: "#FFFFFF",
+                black: "#171B19",
+                green: "#2FAE6B",
+                overlayTop: "rgba(0,0,0,0.55)",
+                overlayBot: "rgba(0,0,0,0.65)"
+            };
+
+            const MODEL_PLACEHOLDERS = {
+                gemini: "gemini-2.5-flash",
+                openrouter: "openai/gpt-4o-mini",
+                ollama: "llama3.1"
+            };
+
+            const SAMPLE_QUIZ_DATA = [{
+                    id: 1,
+                    question: "কি খেলে প্রস্রাবের ইনফেকশন ভালো হয়?",
+                    options: ["মিষ্টি আলু", "টকদই", "বিচি কলা", "চা-কফি"],
+                    correctIndex: 1,
+                    background: "",
+                    timerSeconds: 5
+                },
+                {
+                    id: 2,
+                    question: "কোন ফল খেলে রাতে ভালো ঘুম হয়?",
+                    options: ["কলা", "কমলা", "আনারস", "তরমুজ"],
+                    correctIndex: 0,
+                    background: "",
+                    timerSeconds: 5
+                },
+                {
+                    id: 3,
+                    question: "শরীরে আয়রনের ঘাটতি পূরণে কোনটা সবচেয়ে কার্যকর?",
+                    options: ["পালং শাক", "গাজর", "শসা", "আপেল"],
+                    correctIndex: 0,
+                    background: "",
+                    timerSeconds: 5
+                }
+            ];
+
+            /* =========================================================================
+               STATE
+               ========================================================================= */
+            const state = {
+                items: [],
+                quizData: SAMPLE_QUIZ_DATA,
+                rendering: false,
+                settings: loadSettings(),
+                soundEngine: null
+            };
+
+            /* =========================================================================
+               DOM REFS
+               ========================================================================= */
+            const $ = (id) => document.getElementById(id);
+            const queueListEl = $("queueList");
+            const queueCountEl = $("queueCount");
+            const generateAllBtn = $("generateAllBtn");
+            const downloadZipBtn = $("downloadZipBtn");
+            const overallBar = $("overallBar");
+            const overallLabel = $("overallLabel");
+            const previewStatus = $("previewStatus");
+            const resolutionSelect = $("resolutionSelect");
+            const qualitySelect = $("qualitySelect");
+            const canvas = $("reelCanvas");
+            const ctx = canvas.getContext("2d");
+
+            const settingsToggleBtn = $("settingsToggleBtn");
+            const settingsPanel = $("settingsPanel");
+            const providerTabs = $("providerTabs");
+            const apiKeyInput = $("apiKeyInput");
+            const modelInput = $("modelInput");
+            const modelHint = $("modelHint");
+            const ollamaField = $("ollamaField");
+            const ollamaUrlInput = $("ollamaUrlInput");
+            const settingsSaveBtn = $("settingsSaveBtn");
+            const settingsTestBtn = $("settingsTestBtn");
+
+            const topicInput = $("topicInput");
+            const customInput = $("customInput");
+            const quantityInput = $("quantityInput");
+            const aiGenerateBtn = $("aiGenerateBtn");
+
+            /* =========================================================================
+               TOAST
+               ========================================================================= */
+            function showToast(msg, type) {
+                const host = $("toastHost");
+                const el = document.createElement("div");
+                el.className = "toast" + (type === "err" ? " err" : type === "ok" ? " ok" : "");
+                el.textContent = msg;
+                host.appendChild(el);
+                setTimeout(() => {
+                    el.style.opacity = "0";
+                    el.style.transition = "opacity .3s";
+                    setTimeout(() => el.remove(), 300);
+                }, 4200);
+            }
+
+            /* =========================================================================
+               SETTINGS (localStorage)
+               ========================================================================= */
+            function loadSettings() {
+                try {
+                    const raw = localStorage.getItem("quizReelSettings");
+                    if (raw) return Object.assign({
+                        provider: "gemini",
+                        apiKey: "",
+                        model: "",
+                        ollamaUrl: "http://localhost:11434"
+                    }, JSON.parse(raw));
+                } catch (e) {
+                    /* ignore */ }
+                return {
+                    provider: "gemini",
+                    apiKey: "",
+                    model: "",
+                    ollamaUrl: "http://localhost:11434"
+                };
+            }
+
+            function persistSettings() {
+                localStorage.setItem("quizReelSettings", JSON.stringify(state.settings));
+            }
+
+            function applySettingsToUI() {
+                [...providerTabs.children].forEach(tab => tab.classList.toggle("active", tab.dataset.provider === state.settings.provider));
+                apiKeyInput.value = state.settings.apiKey || "";
+                modelInput.value = state.settings.model || "";
+                modelInput.placeholder = MODEL_PLACEHOLDERS[state.settings.provider] || "";
+                ollamaUrlInput.value = state.settings.ollamaUrl || "http://localhost:11434";
+                ollamaField.style.display = state.settings.provider === "ollama" ? "block" : "none";
+                $("apiKeyField").style.display = state.settings.provider === "ollama" ? "none" : "block";
+            }
+
+            providerTabs.addEventListener("click", (e) => {
+                const tab = e.target.closest(".provider-tab");
+                if (!tab) return;
+                state.settings.provider = tab.dataset.provider;
+                applySettingsToUI();
+            });
+
+            settingsToggleBtn.addEventListener("click", () => settingsPanel.classList.toggle("open"));
+
+            settingsSaveBtn.addEventListener("click", () => {
+                state.settings.apiKey = apiKeyInput.value.trim();
+                state.settings.model = modelInput.value.trim();
+                state.settings.ollamaUrl = ollamaUrlInput.value.trim() || "http://localhost:11434";
+                persistSettings();
+                showToast("সেটিংস সেভ হয়েছে ✓", "ok");
+            });
+
+            settingsTestBtn.addEventListener("click", async () => {
+                state.settings.apiKey = apiKeyInput.value.trim();
+                state.settings.model = modelInput.value.trim();
+                state.settings.ollamaUrl = ollamaUrlInput.value.trim() || "http://localhost:11434";
+                setButtonLoading(settingsTestBtn, true, "টেস্ট হচ্ছে...");
+                try {
+                    const reply = await callProviderRaw("শুধু একটা শব্দে উত্তর দাও: ঠিকঠাক");
+                    if (!reply || !reply.trim()) throw new Error("খালি উত্তর পাওয়া গেছে");
+                    showToast("কানেকশন ঠিক আছে ✓", "ok");
+                } catch (err) {
+                    console.error(err);
+                    showToast("কানেকশন ব্যর্থ: " + (err.message || err), "err");
+                } finally {
+                    setButtonLoading(settingsTestBtn, false, "কানেকশন টেস্ট করো");
+                }
+            });
+
+            /* =========================================================================
+               AI PROVIDERS
+               ========================================================================= */
+            async function callGemini({
+                apiKey,
+                model,
+                prompt
+            }) {
+                if (!apiKey) throw new Error("Gemini API key দেওয়া হয়নি (Settings-এ বসাও)");
+                const m = model || MODEL_PLACEHOLDERS.gemini;
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                const res = await fetch(url, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{
+                                text: prompt
+                            }]
+                        }]
+                    })
+                });
+                if (!res.ok) {
+                    const t = await res.text().catch(() => "");
+                    throw new Error(`Gemini API ত্রুটি (${res.status}): ${t.slice(0, 180)}`);
+                }
+                const data = await res.json();
+                const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+                return (parts || []).map(p => p.text || "").join("");
+            }
+
+            async function callOpenRouter({
+                apiKey,
+                model,
+                prompt
+            }) {
+                if (!apiKey) throw new Error("OpenRouter API key দেওয়া হয়নি (Settings-এ বসাও)");
+                const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + apiKey
+                    },
+                    body: JSON.stringify({
+                        model: model || MODEL_PLACEHOLDERS.openrouter,
+                        messages: [{
+                            role: "user",
+                            content: prompt
+                        }]
+                    })
+                });
+                if (!res.ok) {
+                    const t = await res.text().catch(() => "");
+                    throw new Error(`OpenRouter API ত্রুটি (${res.status}): ${t.slice(0, 180)}`);
+                }
+                const data = await res.json();
+                return (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "";
+            }
+
+            async function callOllama({
+                baseUrl,
+                model,
+                prompt
+            }) {
+                const url = (baseUrl || "http://localhost:11434").replace(/\/$/, "") + "/api/chat";
+                const res = await fetch(url, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        model: model || MODEL_PLACEHOLDERS.ollama,
+                        messages: [{
+                            role: "user",
+                            content: prompt
+                        }],
+                        stream: false
+                    })
+                });
+                if (!res.ok) throw new Error(`Ollama সার্ভার ত্রুটি (${res.status}) — সার্ভার চালু আছে ও ঠিক URL কিনা দেখো`);
+                const data = await res.json();
+                return (data.message && data.message.content) || "";
+            }
+
+            async function callProviderRaw(prompt) {
+                const s = state.settings;
+                if (s.provider === "gemini") return callGemini({
+                    apiKey: s.apiKey,
+                    model: s.model,
+                    prompt
+                });
+                if (s.provider === "openrouter") return callOpenRouter({
+                    apiKey: s.apiKey,
+                    model: s.model,
+                    prompt
+                });
+                if (s.provider === "ollama") return callOllama({
+                    baseUrl: s.ollamaUrl,
+                    model: s.model,
+                    prompt
+                });
+                throw new Error("অজানা AI provider");
+            }
+
+            function buildQuizPrompt(topic, quantity, custom) {
+                return `তুমি একজন কুইজ কনটেন্ট রাইটার। নিচের বিষয়ের উপর ঠিক ${quantity}টা বাংলা multiple-choice প্রশ্ন বানাও।
+
+বিষয়: ${topic}
+অতিরিক্ত নির্দেশনা: ${custom || "কিছু নেই"}
+
+নিয়ম:
+- প্রতিটা প্রশ্নে ঠিক ৪টা option থাকবে
+- correctIndex হবে 0, 1, 2, বা 3 (কোনটা সঠিক তার index, 0 থেকে শুরু)
+- সব লেখা বাংলা ভাষায় হবে
+- প্রশ্ন ও option সংক্ষিপ্ত রাখবে (একটা reel video-তে দেখানো হবে)
+- শুধুমাত্র নিচের JSON ফরম্যাটে উত্তর দাও — কোনো ভূমিকা, ব্যাখ্যা, বা markdown code fence যোগ করবে না:
+
+[{"question":"...","options":["...","...","...","..."],"correctIndex":0}]`;
+            }
+
+            function extractJsonArray(text) {
+                let cleaned = String(text || "").trim();
+                cleaned = cleaned.replace(/^```json/i, "").replace(/^```/, "").replace(/```$/, "").trim();
+                const start = cleaned.indexOf("[");
+                const end = cleaned.lastIndexOf("]");
+                if (start === -1 || end === -1 || end < start) throw new Error("AI থেকে সঠিক ফরম্যাটে উত্তর আসেনি, আবার চেষ্টা করো");
+                const jsonStr = cleaned.slice(start, end + 1);
+                let parsed;
+                try {
+                    parsed = JSON.parse(jsonStr);
+                } catch (e) {
+                    throw new Error("AI-এর উত্তর JSON হিসেবে পড়া যায়নি, আবার চেষ্টা করো");
+                }
+                if (!Array.isArray(parsed)) throw new Error("AI থেকে array পাওয়া যায়নি");
+                return parsed
+                    .map(q => ({
+                        question: String((q && q.question) || "").trim(),
+                        options: Array.isArray(q && q.options) ? q.options.slice(0, 4).map(o => String(o).trim()) : [],
+                        correctIndex: Number.isInteger(q && q.correctIndex) ? Math.max(0, Math.min(3, q.correctIndex)) : 0
+                    }))
+                    .filter(q => q.question && q.options.length === 4);
+            }
+
+            const BG_STYLES = [
+                "cinematic dramatic lighting, vertical wallpaper, depth of field",
+                "vibrant colorful abstract gradient background, vertical",
+                "soft bokeh blurred background, vertical portrait orientation",
+                "dark moody atmospheric gradient background, vertical",
+                "minimal aesthetic soft gradient wallpaper, vertical",
+                "warm golden hour lighting, vertical background"
+            ];
+
+            function backgroundUrlFor(topic, index) {
+                const style = BG_STYLES[index % BG_STYLES.length];
+                const prompt = `${topic}, ${style}, no text, no watermark, no people faces, 9:16 aspect`;
+                const seed = Math.floor(Math.random() * 1_000_000) + index;
+                return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1080&height=1920&seed=${seed}&nologo=true`;
+            }
+
+            async function generateQuizWithAI({
+                topic,
+                quantity,
+                custom
+            }) {
+                const prompt = buildQuizPrompt(topic, quantity, custom);
+                const raw = await callProviderRaw(prompt);
+                const parsed = extractJsonArray(raw);
+                if (parsed.length === 0) throw new Error("AI কোনো ব্যবহারযোগ্য প্রশ্ন তৈরি করতে পারেনি, আবার চেষ্টা করো");
+                return parsed.slice(0, quantity).map((q, i) => ({
+                    id: i + 1,
+                    question: q.question,
+                    options: q.options,
+                    correctIndex: q.correctIndex,
+                    background: backgroundUrlFor(topic, i),
+                    timerSeconds: 5
+                }));
+            }
+
+            aiGenerateBtn.addEventListener("click", async () => {
+                const topic = topicInput.value.trim();
+                const custom = customInput.value.trim();
+                let quantity = parseInt(quantityInput.value, 10);
+                if (!topic) {
+                    showToast("আগে একটা Topic লেখো", "err");
+                    topicInput.focus();
+                    return;
+                }
+                if (!Number.isFinite(quantity) || quantity < 1) quantity = 1;
+                if (quantity > 20) quantity = 20;
+                quantityInput.value = quantity;
+
+                if (state.settings.provider !== "ollama" && !state.settings.apiKey) {
+                    showToast("আগে Settings (⚙️) থেকে API key বসাও", "err");
+                    settingsPanel.classList.add("open");
+                    return;
+                }
+
+                setButtonLoading(aiGenerateBtn, true, "AI প্রশ্ন লিখছে...");
+                try {
+                    const newQuiz = await generateQuizWithAI({
+                        topic,
+                        quantity,
+                        custom
+                    });
+                    state.quizData = newQuiz;
+                    buildQueueUI();
+                    showToast(`${newQuiz.length}টা প্রশ্ন তৈরি হয়েছে ✓`, "ok");
+                } catch (err) {
+                    console.error(err);
+                    showToast("ব্যর্থ হয়েছে: " + (err.message || err), "err");
+                } finally {
+                    setButtonLoading(aiGenerateBtn, false, "✨ AI দিয়ে কুইজ তৈরি করো");
+                }
+            });
+
+            /* =========================================================================
+               QUEUE UI
+               ========================================================================= */
+            function buildQueueUI() {
+                queueListEl.innerHTML = "";
+                state.items = [];
+
+                if (!Array.isArray(state.quizData) || state.quizData.length === 0) {
+                    queueListEl.innerHTML = `<li class="queue-item"><div class="queue-info">এখনো কোনো প্রশ্ন নেই। উপরে Topic লিখে "AI দিয়ে কুইজ তৈরি করো" চাপো।</div></li>`;
+                    queueCountEl.textContent = "0";
+                    generateAllBtn.disabled = true;
+                    return;
+                }
+
+                generateAllBtn.disabled = false;
+                queueCountEl.textContent = state.quizData.length;
+
+                state.quizData.forEach((q, i) => {
+                    const theme = THEMES[i % THEMES.length];
+                    const li = document.createElement("li");
+                    li.className = "queue-item state-pending";
+                    li.innerHTML = `
+        <div class="queue-index" style="color:${theme.ring}">${String(i + 1).padStart(2, "0")}</div>
+        <div class="queue-info">
+          <div class="queue-question">${escapeHtml(q.question || "(প্রশ্ন নেই)")}</div>
+          <div class="queue-meta">
+            <div class="queue-progress"><div class="queue-progress-fill" style="background:${theme.ring}"></div></div>
+            <span class="queue-state">অপেক্ষমান</span>
+          </div>
+        </div>
+        <div class="queue-actions">
+          <button class="btn btn-item-generate" style="background:linear-gradient(155deg, ${theme.ring}, ${theme.box}); color:#fff;">তৈরি করো</button>
+          <button class="btn btn-ghost item-save" disabled>সেভ/শেয়ার</button>
+        </div>
+      `;
+                    queueListEl.appendChild(li);
+
+                    const item = {
+                        data: q,
+                        theme,
+                        el: li,
+                        progressFill: li.querySelector(".queue-progress-fill"),
+                        stateLabel: li.querySelector(".queue-state"),
+                        generateBtn: li.querySelector(".btn-item-generate"),
+                        saveBtn: li.querySelector(".item-save"),
+                        status: "pending",
+                        blob: null,
+                        ext: "webm",
+                        busy: false
+                    };
+                    item.generateBtn.addEventListener("click", () => generateSingle(item));
+                    item.saveBtn.addEventListener("click", () => {
+                        if (item.blob) saveOrShareBlob(item.blob, fileNameFor(item, i));
+                    });
+
+                    state.items.push(item);
+                });
+
+                updateOverall(0, state.items.length);
+                downloadZipBtn.disabled = true;
+                drawIdlePreview(state.quizData[0], THEMES[0]);
+            }
+
+            function drawIdlePreview(q, theme) {
+                loadBackground(q && q.background).then(bg => {
+                    const ts = (q && q.timerSeconds) || 5;
+                    drawFrame(ctx, q || {}, {
+                        phase: "timer",
+                        timerSeconds: ts,
+                        tRemaining: ts,
+                        tElapsed: ANIM_DURATION + 0.2
+                    }, bg, theme, canvas.width, canvas.height);
+                });
+            }
+
+            function updateOverall(done, total) {
+                overallBar.style.width = total ? Math.round((done / total) * 100) + "%" : "0%";
+                overallLabel.textContent = `${done} / ${total} সম্পন্ন`;
+            }
+
+            function refreshZipButton() {
+                downloadZipBtn.disabled = !state.items.some(it => it.status === "done");
+            }
+
+            function setItemState(item, status, label) {
+                item.status = status;
+                item.stateLabel.textContent = label;
+                item.el.classList.remove("state-pending", "state-rendering", "state-done", "state-error");
+                item.el.classList.add("state-" + status);
+            }
+
+            function setButtonLoading(btn, loading, label) {
+                btn.disabled = loading;
+                btn.innerHTML = loading ? `<span class="spinner"></span>${label}` : label;
+            }
+
+            /* =========================================================================
+               SOUND ENGINE (Web Audio — no files needed)
+               ========================================================================= */
+            function ensureSoundEngine() {
+                if (state.soundEngine) return state.soundEngine;
+                const AC = window.AudioContext || window.webkitAudioContext;
+                const ctxA = new AC();
+                const dest = ctxA.createMediaStreamDestination();
+                const master = ctxA.createGain();
+                master.gain.value = 0.8;
+                master.connect(dest);
+                master.connect(ctxA.destination);
+
+                function tone(freq, start, dur, type, peak) {
+                    const osc = ctxA.createOscillator();
+                    const gain = ctxA.createGain();
+                    osc.type = type || "sine";
+                    osc.frequency.setValueAtTime(freq, ctxA.currentTime + start);
+                    gain.gain.setValueAtTime(0, ctxA.currentTime + start);
+                    gain.gain.linearRampToValueAtTime(peak || 0.3, ctxA.currentTime + start + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctxA.currentTime + start + dur);
+                    osc.connect(gain);
+                    gain.connect(master);
+                    osc.start(ctxA.currentTime + start);
+                    osc.stop(ctxA.currentTime + start + dur + 0.02);
+                }
+
+                state.soundEngine = {
+                    ctx: ctxA,
+                    dest,
+                    resume() {
+                        if (ctxA.state === "suspended") ctxA.resume();
+                    },
+                    tick() {
+                        tone(1100, 0, 0.08, "square", 0.22);
+                    },
+                    whoosh() {
+                        const osc = ctxA.createOscillator();
+                        const gain = ctxA.createGain();
+                        osc.type = "sawtooth";
+                        osc.frequency.setValueAtTime(180, ctxA.currentTime);
+                        osc.frequency.exponentialRampToValueAtTime(900, ctxA.currentTime + 0.35);
+                        gain.gain.setValueAtTime(0.0001, ctxA.currentTime);
+                        gain.gain.linearRampToValueAtTime(0.16, ctxA.currentTime + 0.05);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctxA.currentTime + 0.4);
+                        osc.connect(gain);
+                        gain.connect(master);
+                        osc.start();
+                        osc.stop(ctxA.currentTime + 0.42);
+                    },
+                    ding() {
+                        tone(880, 0, 0.18, "sine", 0.3);
+                        tone(1318.5, 0.08, 0.25, "sine", 0.26);
+                    }
+                };
+                return state.soundEngine;
+            }
+
+            /* =========================================================================
+               SINGLE ITEM GENERATE
+               ========================================================================= */
+            async function generateSingle(item) {
+                if (item.busy) return;
+                item.busy = true;
+                setItemState(item, "rendering", "রেন্ডার হচ্ছে...");
+                setButtonLoading(item.generateBtn, true, "তৈরি হচ্ছে...");
+                item.saveBtn.disabled = true;
+
+                const quality = QUALITY_PRESETS[qualitySelect.value] || QUALITY_PRESETS.high;
+                const resolution = RESOLUTIONS[resolutionSelect.value] || RESOLUTIONS.hd;
+
+                try {
+                    const {
+                        blob,
+                        ext
+                    } = await renderItemRealtime(item, quality, resolution, (pct) => {
+                        item.progressFill.style.width = Math.round(pct) + "%";
+                    });
+                    item.blob = blob;
+                    item.ext = ext;
+                    setItemState(item, "done", "প্রস্তুত ✓");
+                    item.saveBtn.disabled = false;
+                    item.progressFill.style.width = "100%";
+                    item.generateBtn.textContent = "আবার তৈরি করো";
+                } catch (err) {
+                    console.error("Render failed:", err);
+                    setItemState(item, "error", "ব্যর্থ: " + (err.message || err));
+                    showToast("ভিডিও তৈরি ব্যর্থ হয়েছে", "err");
+                } finally {
+                    setButtonLoading(item.generateBtn, false, item.status === "done" ? "আবার তৈরি করো" : "তৈরি করো");
+                    item.busy = false;
+                    refreshZipButton();
+                }
+            }
+
+            async function onGenerateAll() {
+                if (state.rendering) return;
+                if (!supportsRecording()) {
+                    showToast("এই ব্রাউজার/অ্যাপে ভিডিও রেকর্ডিং সাপোর্ট নেই", "err");
+                    return;
+                }
+                state.rendering = true;
+                setButtonLoading(generateAllBtn, true, "তৈরি হচ্ছে...");
+                previewStatus.textContent = "রেন্ডার হচ্ছে";
+                previewStatus.className = "status-tag working";
+
+                let doneCount = 0;
+                for (let i = 0; i < state.items.length; i++) {
+                    const item = state.items[i];
+                    if (item.status !== "done") await generateSingle(item);
+                    doneCount++;
+                    updateOverall(doneCount, state.items.length);
+                }
+
+                previewStatus.textContent = "সম্পন্ন";
+                previewStatus.className = "status-tag done";
+                setButtonLoading(generateAllBtn, false, "আবার সব তৈরি করো");
+                state.rendering = false;
+                refreshZipButton();
+            }
+            generateAllBtn.addEventListener("click", onGenerateAll);
+
+            function supportsRecording() {
+                return !!(canvas.captureStream && window.MediaRecorder);
+            }
+
+            /* =========================================================================
+               REAL-TIME RECORD (canvas.captureStream + MediaRecorder + Web Audio)
+               ========================================================================= */
+            function pickMimeType() {
+                const candidates = [
+                    "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+                    "video/mp4",
+                    "video/webm;codecs=vp9,opus",
+                    "video/webm;codecs=vp8,opus",
+                    "video/webm"
+                ];
+                for (const type of candidates) {
+                    if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(type)) return type;
+                }
+                return "video/webm";
+            }
+
+            function extFromMime(mime) {
+                return mime.includes("mp4") ? "mp4" : "webm";
+            }
+
+            async function renderItemRealtime(item, quality, resolution, onProgress) {
+                const q = item.data;
+                const theme = item.theme;
+                const timerSeconds = Number(q.timerSeconds) || 5;
+                const totalSeconds = timerSeconds + REVEAL_HOLD_SECONDS;
+                const bg = await loadBackground(q.background);
+
+                canvas.width = resolution.w;
+                canvas.height = resolution.h;
+
+                const sound = ensureSoundEngine();
+                sound.resume();
+
+                const mimeType = pickMimeType();
+                const videoStream = canvas.captureStream(quality.fps);
+                const audioTracks = sound.dest.stream.getAudioTracks();
+                const combined = new MediaStream([...videoStream.getVideoTracks(), ...audioTracks]);
+                const recorder = new MediaRecorder(combined, {
+                    mimeType,
+                    videoBitsPerSecond: quality.bitrate
+                });
+
+                const chunks = [];
+                recorder.ondataavailable = (e) => {
+                    if (e.data && e.data.size) chunks.push(e.data);
+                };
+                const stopped = new Promise((resolve) => {
+                    recorder.onstop = resolve;
+                });
+
+                recorder.start();
+                const startTime = performance.now();
+                let lastTickSecond = null;
+                let whooshPlayed = false;
+                let dingPlayed = false;
+
+                await new Promise((resolve) => {
+                    function step(now) {
+                        const tElapsed = (now - startTime) / 1000;
+                        const t = Math.min(tElapsed, totalSeconds);
+
+                        if (!whooshPlayed) {
+                            sound.whoosh();
+                            whooshPlayed = true;
+                        }
+
+                        let frameInfo;
+                        if (t < timerSeconds) {
+                            const remaining = timerSeconds - t;
+                            const sec = Math.ceil(remaining);
+                            if (lastTickSecond === null) lastTickSecond = sec + 1;
+                            if (sec < lastTickSecond && sec >= 0) {
+                                sound.tick();
+                                lastTickSecond = sec;
+                            }
+                            frameInfo = {
+                                phase: "timer",
+                                timerSeconds,
+                                tRemaining: remaining,
+                                tElapsed: t
+                            };
+                        } else {
+                            if (!dingPlayed) {
+                                sound.ding();
+                                dingPlayed = true;
+                            }
+                            frameInfo = {
+                                phase: "reveal",
+                                timerSeconds,
+                                tRemaining: 0,
+                                tElapsed: t,
+                                revealElapsed: t - timerSeconds
+                            };
+                        }
+
+                        drawFrame(ctx, q, frameInfo, bg, theme, canvas.width, canvas.height);
+                        if (onProgress) onProgress(Math.min(98, (t / totalSeconds) * 100));
+
+                        if (tElapsed < totalSeconds) requestAnimationFrame(step);
+                        else resolve();
+                    }
+                    requestAnimationFrame(step);
+                });
+
+                await new Promise((r) => setTimeout(r, 150));
+                recorder.stop();
+                await stopped;
+
+                const blob = new Blob(chunks, {
+                    type: mimeType
+                });
+                if (onProgress) onProgress(100);
+                return {
+                    blob,
+                    ext: extFromMime(mimeType)
+                };
+            }
+
+            /* =========================================================================
+               EASING
+               ========================================================================= */
+            function easeOutCubic(x) {
+                return 1 - Math.pow(1 - x, 3);
+            }
+
+            function easeOutBack(x) {
+                const c1 = 1.70158,
+                    c3 = c1 + 1;
+                return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+            }
+
+            function clamp01(x) {
+                return Math.max(0, Math.min(1, x));
+            }
+
+            /* =========================================================================
+               CANVAS DRAWING (logical 1080x1920 space, auto-scaled to actual canvas size)
+               ========================================================================= */
+            function drawFrame(ctx, q, frameInfo, bg, theme, canvasW, canvasH) {
+                ctx.save();
+                const scale = canvasW / LOGICAL_W;
+                ctx.scale(scale, scale);
+
+                const t = frameInfo.tElapsed || 0;
+                ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+                if (bg && bg.image) {
+                    drawCover(ctx, bg.image, 0, 0, LOGICAL_W, LOGICAL_H);
+                } else {
+                    const grad = ctx.createLinearGradient(0, 0, 0, LOGICAL_H);
+                    grad.addColorStop(0, "#1c2622");
+                    grad.addColorStop(1, "#0a0f0d");
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+                }
+
+                const vg = ctx.createLinearGradient(0, 0, 0, LOGICAL_H);
+                vg.addColorStop(0.0, COLORS.overlayTop);
+                vg.addColorStop(0.28, "rgba(0,0,0,0.08)");
+                vg.addColorStop(0.62, "rgba(0,0,0,0.10)");
+                vg.addColorStop(1.0, COLORS.overlayBot);
+                ctx.fillStyle = vg;
+                ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+                const boxX = 56,
+                    boxW = LOGICAL_W - 112;
+                const boxTargetY = 560;
+                const boxProgress = easeOutCubic(clamp01(t / ANIM_DURATION));
+                const boxY = boxTargetY - (1 - boxProgress) * 140;
+                const boxAlpha = clamp01(t / (ANIM_DURATION * 0.7));
+
+                ctx.save();
+                ctx.globalAlpha = boxAlpha;
+                const boxH = drawQuestionBox(ctx, q.question || "", boxX, boxY, boxW, theme);
+                ctx.restore();
+
+                const badgeCY = boxTargetY + boxH + 110;
+                const badgeDelay = 0.15;
+                const badgeProgress = easeOutBack(clamp01((t - badgeDelay) / ANIM_DURATION));
+                const badgeScale = (t < badgeDelay) ? 0 : Math.max(0, badgeProgress);
+                const badgeAlpha = clamp01((t - badgeDelay) / (ANIM_DURATION * 0.6));
+
+                ctx.save();
+                ctx.globalAlpha = badgeAlpha;
+                ctx.translate(LOGICAL_W / 2, badgeCY);
+                ctx.scale(badgeScale, badgeScale);
+                ctx.translate(-LOGICAL_W / 2, -badgeCY);
+                if (frameInfo.phase === "timer") {
+                    drawTimerRing(ctx, LOGICAL_W / 2, badgeCY, 78, frameInfo.tRemaining, frameInfo.timerSeconds, theme);
+                } else {
+                    const pop = frameInfo.revealElapsed < 0.3 ? easeOutBack(clamp01(frameInfo.revealElapsed / 0.3)) : 1;
+                    ctx.save();
+                    ctx.translate(LOGICAL_W / 2, badgeCY);
+                    ctx.scale(0.7 + 0.3 * pop, 0.7 + 0.3 * pop);
+                    ctx.translate(-LOGICAL_W / 2, -badgeCY);
+                    drawRevealBadge(ctx, LOGICAL_W / 2, badgeCY);
+                    ctx.restore();
+                }
+                ctx.restore();
+
+                const options = Array.isArray(q.options) ? q.options : [];
+                drawOptionsGrid(ctx, options, q.correctIndex, frameInfo.phase === "reveal", boxTargetY + boxH + 210, t, theme, frameInfo);
+
+                ctx.restore();
+            }
+
+            function drawQuestionBox(ctx, text, x, y, w, theme) {
+                ctx.font = "700 52px 'Noto Sans Bengali'";
+                const lines = wrapText(ctx, text, w - 80);
+                const lineHeight = 68,
+                    paddingV = 56;
+                const h = paddingV * 2 + lines.length * lineHeight;
+                roundRect(ctx, x, y, w, h, 22);
+                ctx.fillStyle = theme.box;
+                ctx.fill();
+                ctx.lineWidth = 6;
+                ctx.strokeStyle = theme.boxBorder;
+                ctx.stroke();
+                ctx.fillStyle = COLORS.white;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                const startY = y + paddingV + lineHeight / 2;
+                lines.forEach((line, i) => ctx.fillText(line, x + w / 2, startY + i * lineHeight));
+                return h;
+            }
+
+            function drawTimerRing(ctx, cx, cy, r, remaining, total, theme) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(0,0,0,0.45)";
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(cx, cy, r - 10, 0, Math.PI * 2);
+                ctx.lineWidth = 10;
+                ctx.strokeStyle = "rgba(255,255,255,0.25)";
+                ctx.stroke();
+                const frac = Math.max(0, Math.min(1, remaining / total));
+                ctx.beginPath();
+                ctx.arc(cx, cy, r - 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+                ctx.lineWidth = 10;
+                ctx.strokeStyle = theme.ring;
+                ctx.lineCap = "round";
+                ctx.stroke();
+                ctx.fillStyle = COLORS.white;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.font = "700 54px 'Noto Sans Bengali'";
+                ctx.fillText(String(Math.max(0, Math.ceil(remaining))), cx, cy + 4);
+            }
+
+            function drawRevealBadge(ctx, cx, cy) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, 78, 0, Math.PI * 2);
+                ctx.fillStyle = COLORS.green;
+                ctx.fill();
+                ctx.lineWidth = 6;
+                ctx.strokeStyle = "rgba(255,255,255,0.85)";
+                ctx.stroke();
+                ctx.strokeStyle = COLORS.white;
+                ctx.lineWidth = 10;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+                ctx.beginPath();
+                ctx.moveTo(cx - 32, cy + 2);
+                ctx.lineTo(cx - 10, cy + 26);
+                ctx.lineTo(cx + 34, cy - 28);
+                ctx.stroke();
+            }
+
+            const OPTION_ENTRY = [{
+                    dx: -160,
+                    dy: 0,
+                    delay: 0.22
+                },
+                {
+                    dx: 160,
+                    dy: 0,
+                    delay: 0.30
+                },
+                {
+                    dx: 0,
+                    dy: -160,
+                    delay: 0.38
+                },
+                {
+                    dx: 0,
+                    dy: 160,
+                    delay: 0.46
+                }
+            ];
+
+            function drawOptionsGrid(ctx, options, correctIndex, reveal, startY, t, theme, frameInfo) {
+                const cols = 2,
+                    gap = 24,
+                    outerX = 56;
+                const cellW = (LOGICAL_W - outerX * 2 - gap) / cols,
+                    cellH = 128;
+                ctx.font = "700 42px 'Noto Sans Bengali'";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+
+                for (let i = 0; i < 4; i++) {
+                    const col = i % 2,
+                        row = Math.floor(i / 2);
+                    const targetX = outerX + col * (cellW + gap),
+                        targetY = startY + row * (cellH + gap);
+                    const isCorrect = reveal && i === correctIndex;
+                    const entry = OPTION_ENTRY[i];
+                    const progress = easeOutCubic(clamp01((t - entry.delay) / ANIM_DURATION));
+                    const alpha = clamp01((t - entry.delay) / (ANIM_DURATION * 0.7));
+                    const x = targetX + (1 - progress) * entry.dx,
+                        y = targetY + (1 - progress) * entry.dy;
+
+                    let cardScale = 1;
+                    if (isCorrect && frameInfo.revealElapsed !== undefined && frameInfo.revealElapsed < 0.3) {
+                        cardScale = 0.85 + 0.15 * easeOutBack(clamp01(frameInfo.revealElapsed / 0.3));
+                    }
+
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+                    ctx.translate(x + cellW / 2, y + cellH / 2);
+                    ctx.scale(cardScale, cardScale);
+                    ctx.translate(-(x + cellW / 2), -(y + cellH / 2));
+
+                    roundRect(ctx, x, y, cellW, cellH, 18);
+                    ctx.fillStyle = isCorrect ? COLORS.green : COLORS.white;
+                    ctx.fill();
+                    ctx.lineWidth = 4;
+                    ctx.strokeStyle = isCorrect ? "#ffffff" : "#d8d8d8";
+                    ctx.stroke();
+
+                    ctx.fillStyle = isCorrect ? COLORS.white : COLORS.black;
+                    const label = options[i] || "";
+                    const lines = wrapText(ctx, label, cellW - 56);
+                    const lh = 48,
+                        totalH = lines.length * lh;
+                    const textStartY = y + cellH / 2 - totalH / 2 + lh / 2;
+                    lines.slice(0, 2).forEach((line, li) => ctx.fillText(line, x + cellW / 2, textStartY + li * lh));
+                    ctx.restore();
+                }
+            }
+
+            /* =========================================================================
+               HELPERS
+               ========================================================================= */
+            function roundRect(ctx, x, y, w, h, r) {
+                ctx.beginPath();
+                ctx.moveTo(x + r, y);
+                ctx.arcTo(x + w, y, x + w, y + h, r);
+                ctx.arcTo(x + w, y + h, x, y + h, r);
+                ctx.arcTo(x, y + h, x, y, r);
+                ctx.arcTo(x, y, x + w, y, r);
+                ctx.closePath();
+            }
+
+            function drawCover(ctx, img, x, y, w, h) {
+                const ir = img.width / img.height,
+                    tr = w / h;
+                let sx, sy, sw, sh;
+                if (ir > tr) {
+                    sh = img.height;
+                    sw = sh * tr;
+                    sx = (img.width - sw) / 2;
+                    sy = 0;
+                } else {
+                    sw = img.width;
+                    sh = sw / tr;
+                    sx = 0;
+                    sy = (img.height - sh) / 2;
+                }
+                ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+            }
+
+            function wrapText(ctx, text, maxWidth) {
+                const words = String(text).split(/\s+/).filter(Boolean);
+                const lines = [];
+                let current = "";
+                words.forEach(word => {
+                    const test = current ? current + " " + word : word;
+                    if (ctx.measureText(test).width > maxWidth && current) {
+                        lines.push(current);
+                        current = word;
+                    } else current = test;
+                });
+                if (current) lines.push(current);
+                return lines.length ? lines : [""];
+            }
+            const bgCache = new Map();
+
+            function loadBackground(src) {
+                if (!src) return Promise.resolve(null);
+                if (bgCache.has(src)) return bgCache.get(src);
+                const p = new Promise(resolve => {
+                    const img = new Image();
+                    img.crossOrigin = "anonymous";
+                    img.onload = () => resolve({
+                        image: img
+                    });
+                    img.onerror = () => resolve(null);
+                    img.src = src;
+                });
+                bgCache.set(src, p);
+                return p;
+            }
+
+            function fileNameFor(item, i) {
+                const base = (item.data.id !== undefined ? item.data.id : i + 1);
+                const safeTopic = (topicInput.value.trim() || "quiz").replace(/[^\p{L}\p{N}]+/gu, "_").slice(0, 24);
+                return `${safeTopic}_${String(base).padStart(2, "0")}.${item.ext || "webm"}`;
+            }
+
+            function escapeHtml(str) {
+                return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            }
+
+            /* =========================================================================
+               SAVE / SHARE — WebView-safe with fallbacks (fixes HopWeb download issue)
+               ========================================================================= */
+            async function saveOrShareBlob(blob, filename) {
+                try {
+                    if (navigator.canShare && navigator.share) {
+                        const file = new File([blob], filename, {
+                            type: blob.type
+                        });
+                        if (navigator.canShare({
+                                files: [file]
+                            })) {
+                            await navigator.share({
+                                files: [file],
+                                title: filename
+                            });
+                            showToast("শেয়ার সিট খোলা হয়েছে — এখান থেকে সেভ বা শেয়ার করো", "ok");
+                            return;
+                        }
+                    }
+                } catch (err) {
+                    console.warn("share failed, falling back", err);
+                    if (err && err.name === "AbortError") return; // user cancelled — don't spam a fallback download
+                }
+
+                try {
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 8000);
+                    showToast("ডাউনলোড শুরু হয়েছে", "ok");
+                    return;
+                } catch (err) {
+                    console.warn("download failed, falling back to open tab", err);
+                }
+
+                try {
+                    const url = URL.createObjectURL(blob);
+                    window.open(url, "_blank");
+                    showToast("ভিডিও নতুন ট্যাবে খোলা হয়েছে — চেপে ধরে 'সেভ' করো", "ok");
+                } catch (err) {
+                    showToast("সেভ করা যায়নি — এই ব্রাউজারে সমর্থিত নয়", "err");
+                }
+            }
+
+            /* =========================================================================
+               BATCH SAVE / SHARE ALL (JSZip if available, else one-by-one)
+               ========================================================================= */
+            downloadZipBtn.addEventListener("click", onDownloadAll);
+            async function onDownloadAll() {
+                const doneItems = state.items.filter(it => it.status === "done" && it.blob);
+                if (doneItems.length === 0) return;
+
+                setButtonLoading(downloadZipBtn, true, "প্রস্তুত হচ্ছে...");
+                try {
+                    await loadScriptOnce("https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js");
+                    const zip = new window.JSZip();
+                    doneItems.forEach((item, i) => zip.file(fileNameFor(item, i), item.blob));
+                    const content = await zip.generateAsync({
+                        type: "blob"
+                    });
+                    await saveOrShareBlob(content, "quiz_reels.zip");
+                } catch (err) {
+                    console.warn("ZIP failed, falling back to one-by-one save:", err);
+                    showToast("ZIP তৈরি করা যায়নি — একটার পর একটা সেভ করা হচ্ছে", "err");
+                    for (let i = 0; i < doneItems.length; i++) {
+                        await saveOrShareBlob(doneItems[i].blob, fileNameFor(doneItems[i], i));
+                        await new Promise(r => setTimeout(r, 400));
+                    }
+                } finally {
+                    setButtonLoading(downloadZipBtn, false, "সব ভিডিও একসাথে সেভ/শেয়ার করো");
+                }
+            }
+
+            function loadScriptOnce(src) {
+                return new Promise((resolve, reject) => {
+                    if (document.querySelector(`script[src="${src}"]`)) return resolve();
+                    const s = document.createElement("script");
+                    s.src = src;
+                    s.onload = () => resolve();
+                    s.onerror = () => reject(new Error("লোড ব্যর্থ: " + src));
+                    document.head.appendChild(s);
+                });
+            }
+
+            /* =========================================================================
+               INIT
+               ========================================================================= */
+            function init() {
+                applySettingsToUI();
+                if (!supportsRecording()) {
+                    document.querySelector(".app").insertAdjacentHTML("afterbegin",
+                        `<div class="warn-banner">এই ব্রাউজার/অ্যাপে ভিডিও রেকর্ডিং সাপোর্ট নেই। সবশেষ Chrome/Safari ব্যবহার করো।</div>`);
+                }
+                buildQueueUI();
+            }
+            init();
+        })();
+    </script>
+</body>
+
+</html>
