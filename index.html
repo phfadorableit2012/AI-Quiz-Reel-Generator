@@ -1489,7 +1489,17 @@
                 let dingPlayed = false;
 
                 await new Promise((resolve) => {
-                    function step(now) {
+                    const videoTrack = videoStream.getVideoTracks()[0];
+                    function step() {
+                        // rAF-এর নিজস্ব timestamp আর্গুমেন্টের উপর ভরসা করা হয় না —
+                        // কিছু Android WebView-তে (যেমন HopWeb) rAF timestamp আর
+                        // performance.now()-এর epoch/reference point আলাদা হয়ে
+                        // যায়, ফলে প্রথম ফ্রেমেই tElapsed অস্বাভাবিক বড় হয়ে গিয়ে
+                        // পুরো লুপ মাত্র একবার চলে সাথে সাথে শেষ হয়ে যায় (ভিডিও
+                        // ট্র্যাকে প্রায় কোনো ফ্রেমই যায় না, শুধু সামান্য অডিও থেকে
+                        // যায়)। এড়াতে elapsed time সবসময় performance.now() থেকেই
+                        // হিসাব করা হচ্ছে, rAF timestamp থেকে না।
+                        const now = performance.now();
                         const tElapsed = (now - startTime) / 1000;
                         const t = Math.min(tElapsed, totalSeconds);
 
@@ -1528,6 +1538,17 @@
                         }
 
                         drawFrame(ctx, q, frameInfo, bg, theme, canvas.width, canvas.height);
+                        // কিছু WebView-এ canvas.captureStream(fps) আসলে on-demand
+                        // মোডের মতো আচরণ করে (fps ইগনোর করে) — requestFrame()
+                        // থাকলে সেটাও এক্সপ্লিসিটলি কল করা হচ্ছে, ক্ষতি নেই যদি
+                        // fps-চালিত ট্র্যাক হয়।
+                        if (videoTrack && typeof videoTrack.requestFrame === "function") {
+                            try {
+                                videoTrack.requestFrame();
+                            } catch (e) {
+                                /* no-op: not all browsers support this on fps-driven tracks */
+                            }
+                        }
                         if (onProgress) onProgress(Math.min(98, (t / totalSeconds) * 100));
 
                         if (tElapsed < totalSeconds) requestAnimationFrame(step);
