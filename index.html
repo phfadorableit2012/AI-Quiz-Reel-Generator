@@ -1406,22 +1406,54 @@
             /* =========================================================================
                REAL-TIME RECORD (canvas.captureStream + MediaRecorder + Web Audio)
                ========================================================================= */
-            function pickMimeType() {
-                const candidates = [
+            function extFromMime(mime) {
+                return mime.includes("mp4") ? "mp4" : "webm";
+            }
+
+            /**
+             * MediaRecorder তৈরি করে, একাধিক ধাপে fallback করে যাতে
+             * "EncodingError: given encoder configuration is not supported"
+             * এড়ানো যায় — কিছু ফোনের হার্ডওয়্যার এনকোডার নির্দিষ্ট bitrate
+             * বা mimeType reject করে দেয়। প্রতিটা mimeType-এর জন্য প্রথমে
+             * bitrate সহ, তারপর bitrate ছাড়া try করা হয়, শেষে একদম bare
+             * `new MediaRecorder(stream)` ফলব্যাক হিসেবে চেষ্টা করা হয়।
+             */
+            function createRecorder(videoOnlyStream, combinedStream, bitrate) {
+                const mimeCandidates = [
                     "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
                     "video/mp4",
                     "video/webm;codecs=vp9,opus",
                     "video/webm;codecs=vp8,opus",
                     "video/webm"
                 ];
-                for (const type of candidates) {
-                    if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(type)) return type;
-                }
-                return "video/webm";
-            }
+                const supportedTypes = mimeCandidates.filter(
+                    (type) => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(type)
+                );
 
-            function extFromMime(mime) {
-                return mime.includes("mp4") ? "mp4" : "webm";
+                const attempts = [];
+                for (const type of supportedTypes) {
+                    if (bitrate) attempts.push({ mimeType: type, videoBitsPerSecond: bitrate });
+                    attempts.push({ mimeType: type });
+                }
+                // mimeType উল্লেখ না করে ব্রাউজারকে নিজে বাছতে দাও
+                if (bitrate) attempts.push({ videoBitsPerSecond: bitrate });
+                attempts.push({});
+                // একদম কোনো options ছাড়া bare fallback (সবচেয়ে permissive)
+                attempts.push(null);
+
+                let lastError = null;
+                for (const options of attempts) {
+                    try {
+                        const recorder = options
+                            ? new MediaRecorder(combinedStream, options)
+                            : new MediaRecorder(combinedStream);
+                        const mimeType = recorder.mimeType || (options && options.mimeType) || "video/webm";
+                        return { recorder, mimeType };
+                    } catch (err) {
+                        lastError = err;
+                    }
+                }
+                throw lastError || new Error("এই ডিভাইসে ভিডিও রেকর্ডিং সাপোর্ট করছে না (MediaRecorder ব্যর্থ)");
             }
 
             async function renderItemRealtime(item, quality, resolution, onProgress) {
@@ -1437,14 +1469,10 @@
                 const sound = ensureSoundEngine();
                 sound.resume();
 
-                const mimeType = pickMimeType();
                 const videoStream = canvas.captureStream(quality.fps);
                 const audioTracks = sound.dest.stream.getAudioTracks();
                 const combined = new MediaStream([...videoStream.getVideoTracks(), ...audioTracks]);
-                const recorder = new MediaRecorder(combined, {
-                    mimeType,
-                    videoBitsPerSecond: quality.bitrate
-                });
+                const { recorder, mimeType } = createRecorder(videoStream, combined, quality.bitrate);
 
                 const chunks = [];
                 recorder.ondataavailable = (e) => {
